@@ -1,0 +1,4 @@
+split,rows,fake,real,sources
+train,4725,2360,2365,"fake_or_real_news, seed_fake, seed_real"
+val,1012,506,506,"fake_or_real_news, seed_fake, seed_real"
+test,1012,505,507,"fake_or_real_news, seed_fake, seed_real"

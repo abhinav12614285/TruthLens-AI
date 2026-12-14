@@ -39,16 +39,16 @@ If `pandas` / `scikit-learn` wheels cannot load on a locked-down Windows machine
 Prepare data, train the style model, and print metrics:
 
 ```powershell
-python scripts/prepare_data.py
-python scripts/train_model.py
-python scripts/evaluate.py
+python member1_data_testing/scripts/prepare_data.py
+python member2_ml_model/scripts/train_model.py
+python member1_data_testing/scripts/evaluate.py
 ```
 
 Run the API and the app (two terminals):
 
 ```powershell
-uvicorn src.api.main:app --reload --port 8000
-streamlit run app/streamlit_app.py
+uvicorn member4_app_integration.src.api.main:app --reload --port 8000
+streamlit run member4_app_integration/app/streamlit_app.py
 ```
 
 Open the Streamlit URL printed in the terminal. FastAPI docs: http://127.0.0.1:8000/docs
@@ -74,17 +74,18 @@ Open the Streamlit URL printed in the terminal. FastAPI docs: http://127.0.0.1:8
 
 | Path | Owner | Role |
 | --- | --- | --- |
-| `data/` | M1 | Raw dumps, processed 70/15/15 splits, fresh test claims |
-| `scripts/prepare_data.py` | M1 | Clean, strip publisher clues, split, overlap check |
-| `scripts/evaluate.py` | M1 | Accuracy, precision, recall, F1, confusion matrix, error logs |
-| `src/ml/` | M2 contract | `predict(text)` |
-| `src/factcheck/` | M3 contract | Claim extractor + `check(text)` |
-| `src/factcheck/extract.py` | M4 | URL article extraction |
-| `src/verdict.py` | M4 | Honest combination rules |
-| `src/api/main.py` | M4 | FastAPI |
-| `app/streamlit_app.py` | M4 | Results screen for non-technical users |
+| `member1_data_testing/` | M1 | Data splits, fresh test claims, outputs, preparation and evaluation scripts |
+| `member2_ml_model/` | M2 | Colab notebook, saved models, training script and model tests |
+| `member3_fact_check/` | M3 | Fact-check module and claim extraction |
+| `member4_app_integration/` | M4 | Streamlit screen and app integration tests |
+| `member2_ml_model/src/ml/` | M2 contract | `predict(text)` |
+| `member3_fact_check/src/factcheck/` | M3 contract | Claim extractor + `check(text)` |
+| `member3_fact_check/src/factcheck/extract.py` | M4 | URL article extraction |
+| `member4_app_integration/src/verdict.py` | M4 | Honest combination rules |
+| `member4_app_integration/src/api/main.py` | M4 | FastAPI |
+| `member4_app_integration/app/streamlit_app.py` | M4 | Results screen for non-technical users |
 
-Drop WELFake, ISOT (`True.csv` / `Fake.csv`), LIAR TSV, or IFND files into `data/raw/` and re-run `scripts/prepare_data.py`. Label mapping notes: `data/notes/licenses.md`.
+Drop WELFake, ISOT (`True.csv` / `Fake.csv`), LIAR TSV, or IFND files into `member1_data_testing/data/raw/` and re-run `member1_data_testing/scripts/prepare_data.py`. Label mapping notes: `member1_data_testing/data/notes/licenses.md`.
 
 Publisher giveaways such as “Reuters” and “PTI” are stripped so the style model cannot cheat by memorising agency names.
 
