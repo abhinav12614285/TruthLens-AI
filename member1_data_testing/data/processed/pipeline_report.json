@@ -1,0 +1,67 @@
+{
+    "cleaning": {
+        "original_records": 44898,
+        "cleaned_records": 39100,
+        "removed_records": 5798,
+        "conflicting_articles_removed": 0
+    },
+    "validation": {
+        "total_records": 39100,
+        "missing_values": {
+            "text": 0,
+            "label": 0
+        },
+        "empty_text_records": 0,
+        "invalid_labels": [],
+        "duplicate_records": 0,
+        "class_distribution": {
+            "real": 21195,
+            "fake": 17905
+        },
+        "is_valid": true
+    },
+    "statistics": {
+        "total_articles": 39100,
+        "average_article_length": 2495.13,
+        "minimum_article_length": 30,
+        "maximum_article_length": 51593,
+        "class_distribution": {
+            "real": {
+                "count": 21195,
+                "percentage": 54.21
+            },
+            "fake": {
+                "count": 17905,
+                "percentage": 45.79
+            }
+        },
+        "fake_articles": 17905,
+        "real_articles": 21195
+    },
+    "splitting": {
+        "cleaning": {
+            "original_records": 39100,
+            "cleaned_records": 39100,
+            "removed_records": 0,
+            "conflicting_articles_removed": 0
+        },
+        "train_records": 27368,
+        "validation_records": 5866,
+        "test_records": 5866,
+        "total_records": 39100,
+        "class_distribution": {
+            "train": {
+                "real": 14835,
+                "fake": 12533
+            },
+            "validation": {
+                "real": 3180,
+                "fake": 2686
+            },
+            "test": {
+                "real": 3180,
+                "fake": 2686
+            }
+        }
+    }
+}

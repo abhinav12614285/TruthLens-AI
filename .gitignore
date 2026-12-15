@@ -1,0 +1,35 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# IDE and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+temp/
+
+# Generated model files
+*.pkl
+*.joblib
+
+# Test and coverage reports
+.coverage
+htmlcov/
+# Large datasets - keep locally, don't upload to GitHub
+member1_data_testing/data/raw/*.csv
+member1_data_testing/data/processed/*.csv
+member1_data_testing/data/processed/splits/*.csv
