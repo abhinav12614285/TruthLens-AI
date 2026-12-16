@@ -30,8 +30,17 @@ html, body, [class*="css"] {
 }
 
 .stApp {
-    background: #0c0d12;
-    color: white;
+    background-color: #f5f7fb !important;
+    color: #17243a !important;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #eaf0f8 !important;
+}
+
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li {
+    color: #334155;
 }
 
 header[data-testid="stHeader"] {
