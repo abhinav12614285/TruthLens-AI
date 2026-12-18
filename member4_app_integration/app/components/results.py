@@ -1,331 +1,208 @@
-import html
+"""Reusable analysis report component for TruthLens AI."""
+
+from __future__ import annotations
+
+from typing import Any
+from urllib.parse import urlparse
+
+import pandas as pd
 import streamlit as st
 
+from member4_app_integration.app.components.samples import (
+    extract_style_label,
+    get_verdict_meta,
+    normalize_probability,
+)
 
-def display_results(result):
+
+def _format_source_item(source: Any) -> str:
+    """Format a source entry as a clickable Markdown link when it is an HTTP(S) URL."""
+    text = str(source).strip()
+    parsed = urlparse(text)
+    if parsed.scheme in {"http", "https"} and parsed.netloc:
+        label = parsed.netloc.removeprefix("www.")
+        if parsed.path and parsed.path != "/":
+            label = f"{label}{parsed.path}"
+        return f"- [{label}]({text})"
+    return f"- {text}"
+
+
+def display_results(result: dict[str, Any]) -> None:
+    """Render a structured TruthLens AI analysis report.
+
+    Follows INTEGRATION_CONTRACT.md by keeping ML writing-style signals,
+    evidence-based fact-checking, and the final combined assessment distinct.
     """
-    Display TruthLens AI analysis results.
-
-    Expected structure:
-    {
-        "verdict": "Unverified",
-        "confidence": 0.85,
-        "style_assessment": {
-            "style_label": "Suspicious Writing Style",
-            "fake_probability": 0.72
-        },
-        "fact_check": {
-            "status": "unverified",
-            "evidence": [],
-            "sources": []
-        },
-        "explanation": "..."
-    }
-    """
-
-    # Validate incoming result
     if not isinstance(result, dict):
-        st.error("Invalid analysis result received.")
+        st.error("Invalid analysis result received.", icon=":material/error:")
         return
 
-    # -----------------------------------------
-    # RESULTS STYLING
-    # -----------------------------------------
+    verdict_meta = get_verdict_meta(result.get("verdict"))
+    confidence_pct = normalize_probability(result.get("confidence"))
 
-    st.markdown("""
-    <style>
-        .result-heading {
-            color: #2563eb;
-            font-size: 28px;
-            font-weight: 800;
-            margin-bottom: 5px;
-        }
-
-        .result-subtitle {
-            color: #94a3b8;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        .result-card {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(148,163,184,0.3);
-            border-radius: 13px;
-            padding: 19px;
-            margin-bottom: 12px;
-        }
-
-        .result-label {
-            color: #94a3b8;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-
-        .result-value {
-            color: inherit;
-            font-size: 21px;
-            font-weight: 750;
-            margin-top: 8px;
-        }
-
-        .result-description {
-            color: #94a3b8;
-            font-size: 13px;
-            line-height: 1.6;
-            margin-top: 7px;
-        }
-
-        .result-section-title {
-            color: #3b82f6;
-            font-size: 19px;
-            font-weight: 750;
-            margin-top: 22px;
-            margin-bottom: 12px;
-        }
-    </style>
-    """, unsafe_allow_html=True)
-
-    # -----------------------------------------
-    # HEADER
-    # -----------------------------------------
-
-    st.markdown(
-        '<div class="result-heading">Analysis Report</div>',
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        '<div class="result-subtitle">'
-        'A structured breakdown of your submitted news article.'
-        '</div>',
-        unsafe_allow_html=True
-    )
-
-    # -----------------------------------------
-    # OVERALL ASSESSMENT
-    # -----------------------------------------
-
-    st.markdown(
-        '<div class="result-section-title">FINAL ASSESSMENT</div>',
-        unsafe_allow_html=True
-    )
-
-    verdict = result.get("verdict") or "Unverified"
-    verdict = html.escape(str(verdict))
-
-    st.markdown(
-        f"""
-        <div class="result-card">
-            <div class="result-label">OVERALL VERDICT</div>
-            <div class="result-value">{verdict}</div>
-            <div class="result-description">
-                This assessment reflects the information returned
-                by the connected analysis modules.
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    # Confidence
-    confidence = result.get("confidence")
-
-    if confidence is not None:
-        try:
-            confidence_value = float(confidence)
-
-            if 0 <= confidence_value <= 1:
-                confidence_value *= 100
-
-            if 0 <= confidence_value <= 100:
-                st.metric(
-                    "Assessment Confidence",
-                    f"{confidence_value:.1f}%"
-                )
-                st.progress(confidence_value / 100)
-            else:
-                st.warning("Confidence value is outside the valid range.")
-
-        except (TypeError, ValueError):
-            st.warning("Confidence value could not be displayed.")
-
-    # -----------------------------------------
-    # WRITING STYLE ANALYSIS
-    # -----------------------------------------
-
-    st.markdown(
-        '<div class="result-section-title">'
-        '01 | Writing Style Analysis</div>',
-        unsafe_allow_html=True
-    )
-
-    st.caption("Examine the linguistic patterns identified in the article.")
-
-    style = result.get("style_assessment") or {}
-
+    style = result.get("style_assessment")
     if not isinstance(style, dict):
         style = {}
+    style_label = extract_style_label(style)
+    style_prob_pct = normalize_probability(style.get("fake_probability"))
 
-    col1, col2 = st.columns(2)
-
-    with col1:
-        style_label = html.escape(
-            str(style.get("style_label") or "Not available")
-        )
-
-        st.markdown(
-            f"""
-            <div class="result-card">
-                <div class="result-label">STYLE CLASSIFICATION</div>
-                <div class="result-value">{style_label}</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-    with col2:
-        probability = style.get("fake_probability")
-
-        if probability is not None:
-            try:
-                probability_value = float(probability)
-
-                if 0 <= probability_value <= 1:
-                    probability_value *= 100
-
-                if 0 <= probability_value <= 100:
-                    st.markdown(
-                        f"""
-                        <div class="result-card">
-                            <div class="result-label">
-                                STYLE-BASED FAKE PROBABILITY
-                            </div>
-                            <div class="result-value">
-                                {probability_value:.1f}%
-                            </div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True
-                    )
-                    st.progress(probability_value / 100)
-                else:
-                    st.info("Style probability is outside the valid range.")
-
-            except (TypeError, ValueError):
-                st.info("Style probability is unavailable.")
-        else:
-            st.markdown(
-                """
-                <div class="result-card">
-                    <div class="result-label">
-                        STYLE-BASED FAKE PROBABILITY
-                    </div>
-                    <div class="result-value">Not available</div>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-
-    st.info(
-        "A suspicious writing style or high model probability "
-        "does not prove that an article is factually false."
-    )
-
-    # -----------------------------------------
-    # FACT CHECKING / EVIDENCE EXAMINATION
-    # -----------------------------------------
-
-    st.markdown(
-        '<div class="result-section-title">'
-        '02 | Evidence Examination</div>',
-        unsafe_allow_html=True
-    )
-
-    st.caption(
-        "Review the evidence and sources returned by fact-checking."
-    )
-
-    fact_check = result.get("fact_check") or {}
-
+    fact_check = result.get("fact_check")
     if not isinstance(fact_check, dict):
         fact_check = {}
+    fact_meta = get_verdict_meta(fact_check.get("status"))
+    evidence = fact_check.get("evidence")
+    sources = fact_check.get("sources")
 
-    status = fact_check.get("status", "Unverified")
+    # --------------------------------------------------
+    # TOP DOSSIER SUMMARY
+    # --------------------------------------------------
+    with st.container(border=True):
+        with st.container(horizontal=True, vertical_alignment="center"):
+            with st.container(gap=None):
+                st.subheader("Verification dossier", icon=":material/fact_check:", anchor=False)
+                st.caption(verdict_meta.summary)
+            with st.container(horizontal=True, horizontal_alignment="right", width="content"):
+                st.badge(
+                    f"Verdict: {verdict_meta.label}",
+                    icon=verdict_meta.icon,
+                    color=verdict_meta.color,
+                )
 
-    allowed_statuses = {
-        "verified": "Verified",
-        "unverified": "Unverified",
-        "false": "False",
-        "true": "True",
-        "partially verified": "Partially Verified",
-        "inconclusive": "Inconclusive"
-    }
+        st.space("small")
 
-    status_text = str(status).strip().lower()
-
-    if status_text not in allowed_statuses:
-        status_text = "unverified"
-
-    st.markdown(
-        f"""
-        <div class="result-card">
-            <div class="result-label">EVIDENCE STATUS</div>
-            <div class="result-value">
-                {allowed_statuses[status_text]}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    # Supporting evidence
-    st.markdown("**Supporting Evidence**")
-
-    evidence = fact_check.get("evidence") or []
-
-    if isinstance(evidence, list) and evidence:
-        for item in evidence:
-            st.write(f"- {item}")
-    else:
-        st.caption("No reliable supporting evidence has been connected yet.")
-
-    # Sources
-    st.markdown("**Sources**")
-
-    sources = fact_check.get("sources") or []
-
-    if isinstance(sources, list) and sources:
-        for source in sources:
-            st.write(f"- {source}")
-    else:
-        st.caption("No sources have been provided.")
-
-    # -----------------------------------------
-    # EXPLANATION
-    # -----------------------------------------
-
-    st.markdown(
-        '<div class="result-section-title">'
-        '03 | Explanation</div>',
-        unsafe_allow_html=True
-    )
-
-    explanation = result.get("explanation")
-
-    if explanation:
-        st.write(explanation)
-    else:
-        st.info(
-            "No explanation has been provided by the analysis modules yet."
+        col_verdict, col_conf, col_style = st.columns(3, gap="medium")
+        col_verdict.metric(
+            label="Final verdict",
+            value=verdict_meta.label,
+            delta=f"Evidence: {fact_meta.label}",
+            delta_color="off",
+            border=True,
+            height="stretch",
+            help="Combined assessment anchored on retrieved evidence rather than style alone.",
         )
 
-    # -----------------------------------------
-    # FOOTER
-    # -----------------------------------------
+        col_conf.metric(
+            label="Assessment confidence",
+            value=f"{confidence_pct:.1f}%" if confidence_pct is not None else "Pending",
+            delta="Calibrated certainty" if confidence_pct is not None else "Awaiting modules",
+            delta_color="off",
+            border=True,
+            height="stretch",
+            help="Overall certainty reported by the verification pipeline.",
+        )
 
-    st.divider()
+        col_style.metric(
+            label="Style risk signal",
+            value=f"{style_prob_pct:.1f}%" if style_prob_pct is not None else "Pending",
+            delta=style_label,
+            delta_color="off",
+            border=True,
+            height="stretch",
+            help="ML classifier score for sensational or misleading writing patterns, not factual truth.",
+        )
 
-    st.caption(
-        "TruthLens AI | Think critically. Verify responsibly."
-    )
+        if style_prob_pct is not None or confidence_pct is not None:
+            chart_rows = []
+            if style_prob_pct is not None:
+                chart_rows.append({"Signal": "Style risk score", "Percentage": style_prob_pct})
+            if confidence_pct is not None:
+                chart_rows.append({"Signal": "Assessment confidence", "Percentage": confidence_pct})
+            chart_df = pd.DataFrame(chart_rows)
+
+            takeaway_parts = []
+            if style_prob_pct is not None:
+                takeaway_parts.append(f"style risk at {style_prob_pct:.1f}%")
+            if confidence_pct is not None:
+                takeaway_parts.append(f"assessment confidence at {confidence_pct:.1f}%")
+
+            st.space("small")
+            st.echarts_chart(
+                {
+                    "dataset": {"source": chart_df},
+                    "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}},
+                    "grid": {"left": 160, "right": 32, "top": 16, "bottom": 28},
+                    "xAxis": {"type": "value", "min": 0, "max": 100, "axisLabel": {"formatter": "{value}%"}},
+                    "yAxis": {"type": "category", "inverse": True},
+                    "series": [
+                        {
+                            "type": "bar",
+                            "barWidth": 20,
+                            "encode": {"x": "Percentage", "y": "Signal"},
+                            "label": {"show": True, "position": "right", "formatter": "{@[1]}%"},
+                        }
+                    ],
+                },
+                height=140,
+                alt=f"Signal comparison showing {', '.join(takeaway_parts)}.",
+            )
+
+    # --------------------------------------------------
+    # MODULE 01 & MODULE 02 SIDE BY SIDE
+    # --------------------------------------------------
+    left_col, right_col = st.columns(2, gap="medium")
+
+    with left_col:
+        with st.container(border=True, height="stretch"):
+            with st.container(horizontal=True, vertical_alignment="center"):
+                st.markdown("**01 · Writing style analysis**")
+                with st.container(horizontal=True, horizontal_alignment="right", width="content"):
+                    st.badge("ML module", icon=":material/analytics:", color="blue")
+
+            st.caption("Linguistic and structural patterns detected by the style classifier.")
+            st.markdown(f"**Classification:** {style_label}")
+
+            if style_prob_pct is not None:
+                st.progress(
+                    style_prob_pct / 100.0,
+                    text=f"Style-based fake probability: {style_prob_pct:.1f}%",
+                )
+            elif style.get("fake_probability") is not None:
+                st.warning("Style probability is outside the valid 0–100% range.")
+            else:
+                st.caption("Style probability is not available for this run.")
+
+            st.space("small")
+            st.info(
+                "A high style-risk score reflects suspicious phrasing or tone—it is not proof that a claim is factually false.",
+                title="Epistemic safeguard",
+                icon=":material/info:",
+            )
+
+    with right_col:
+        with st.container(border=True, height="stretch"):
+            with st.container(horizontal=True, vertical_alignment="center"):
+                st.markdown("**02 · Evidence examination**")
+                with st.container(horizontal=True, horizontal_alignment="right", width="content"):
+                    st.badge(
+                        fact_meta.label,
+                        icon=fact_meta.icon,
+                        color=fact_meta.color,
+                    )
+
+            st.caption("Claims cross-checked against retrieved evidence and reference sources.")
+
+            st.markdown("**Evidence findings**")
+            if isinstance(evidence, list) and evidence:
+                st.markdown("\n".join(f"- {item}" for item in evidence))
+            else:
+                st.caption("No corroborating or contradicting evidence items were returned.")
+
+            st.markdown("**Sources**")
+            if isinstance(sources, list) and sources:
+                st.markdown("\n".join(_format_source_item(src) for src in sources))
+            else:
+                st.caption("No external reference sources attached yet.")
+
+    # --------------------------------------------------
+    # MODULE 03 EXPLANATION
+    # --------------------------------------------------
+    with st.container(border=True):
+        st.markdown("**03 · Combined assessment explanation**")
+        explanation = result.get("explanation")
+        if explanation:
+            st.markdown(str(explanation))
+        else:
+            st.info(
+                "No narrative explanation was supplied by the connected modules.",
+                icon=":material/description:",
+            )

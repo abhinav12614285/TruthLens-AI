@@ -1,0 +1,128 @@
+# TruthLens AI — Editorial Forensics Theme (Dual Light / Dark)
+# Newsreader serif headings paired with Instrument Sans UI copy and JetBrains Mono telemetry.
+# Supports the Streamlit appearance toggle in Settings.
+
+[theme]
+font = "'Instrument Sans':https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"
+headingFont = "'Newsreader':https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+baseFontSize = 15
+baseFontWeight = 400
+codeFontSize = "13px"
+headingFontSizes = ["36px", "24px", "18px", "16px", "14px", "12px"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.85rem"
+metricValueFontWeight = 600
+baseRadius = "0.5rem"
+buttonRadius = "0.45rem"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+paddingTop = "1.25rem"
+paddingBottom = "3rem"
+
+[theme.sidebar]
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
+
+[theme.light]
+primaryColor = "#1D4ED8"
+backgroundColor = "#FAF8F5"
+secondaryBackgroundColor = "#F1EDE4"
+codeBackgroundColor = "#EAE5DA"
+textColor = "#14171C"
+linkColor = "#1E40AF"
+borderColor = "#E2DDD2"
+codeTextColor = "#334155"
+blueColor = "#1D4ED8"
+greenColor = "#15803D"
+yellowColor = "#A16207"
+orangeColor = "#B45309"
+redColor = "#B91C1C"
+violetColor = "#6D28D9"
+grayColor = "#64748B"
+chartCategoricalColors = [
+    "#1D4ED8",
+    "#0F766E",
+    "#B45309",
+    "#B91C1C",
+    "#6D28D9",
+    "#475569",
+    "#0369A1",
+    "#15803D",
+]
+chartSequentialColors = [
+    "#EFF6FF",
+    "#DBEAFE",
+    "#BFDBFE",
+    "#93C5FD",
+    "#60A5FA",
+    "#3B82F6",
+    "#2563EB",
+    "#1D4ED8",
+    "#1E40AF",
+    "#1E3A8A",
+]
+dataframeBorderColor = "#E2DDD2"
+dataframeHeaderBackgroundColor = "#F4F0E8"
+dataframeHeaderTextColor = "#475569"
+
+[theme.dark]
+primaryColor = "#2563EB"
+backgroundColor = "#0D1015"
+secondaryBackgroundColor = "#161B23"
+codeBackgroundColor = "#1C222C"
+textColor = "#EDE9E1"
+linkColor = "#60A5FA"
+borderColor = "#272F3C"
+codeTextColor = "#CBD5E1"
+blueColor = "#3B82F6"
+greenColor = "#22C55E"
+yellowColor = "#EAB308"
+orangeColor = "#F59E0B"
+redColor = "#EF4444"
+violetColor = "#A78BFA"
+grayColor = "#94A3B8"
+chartCategoricalColors = [
+    "#60A5FA",
+    "#2DD4BF",
+    "#FBBF24",
+    "#F87171",
+    "#A78BFA",
+    "#94A3B8",
+    "#38BDF8",
+    "#4ADE80",
+]
+chartSequentialColors = [
+    "#0F172A",
+    "#172554",
+    "#1E3A8A",
+    "#1D4ED8",
+    "#2563EB",
+    "#3B82F6",
+    "#60A5FA",
+    "#93C5FD",
+    "#BFDBFE",
+    "#DBEAFE",
+]
+dataframeBorderColor = "#272F3C"
+dataframeHeaderBackgroundColor = "#13171F"
+dataframeHeaderTextColor = "#94A3B8"
+
+[theme.light.sidebar]
+backgroundColor = "#F4F0E8"
+secondaryBackgroundColor = "#EAE4D8"
+codeBackgroundColor = "#EAE4D8"
+textColor = "#14171C"
+borderColor = "#E2DDD2"
+primaryColor = "#1D4ED8"
+linkColor = "#1E40AF"
+
+[theme.dark.sidebar]
+backgroundColor = "#12161D"
+secondaryBackgroundColor = "#1B212B"
+codeBackgroundColor = "#1B212B"
+textColor = "#EDE9E1"
+borderColor = "#272F3C"
+primaryColor = "#2563EB"
+linkColor = "#60A5FA"
