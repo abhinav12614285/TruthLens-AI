@@ -6,7 +6,14 @@ import pytest
 from member1_data_testing.src.data.clean import (
     clean_text,
     clean_dataset,
+    strip_source_clues,
 )
+
+
+def test_clean_text_removes_source_clues():
+    raw = "WASHINGTON (Reuters) - Officials announced a new policy today via Reuters."
+    assert clean_text(raw) == "Officials announced a new policy today via ."
+    assert "reuters" not in strip_source_clues(raw).lower()
 
 
 def test_clean_text_removes_extra_spaces():

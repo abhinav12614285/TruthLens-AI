@@ -5,17 +5,39 @@ import pandas as pd
 
 VALID_LABELS = {"fake", "real"}
 
+# Dateline prefixes such as "WASHINGTON (Reuters) - " or "LONDON (AP) — "
+_DATELINE_PREFIX_RE = re.compile(
+    r"^\s*(?:[A-Z][A-Z\s.,/-]{1,40}\s*)?\(\s*(?:Reuters|AP|AFP|UPI|Bloomberg|BBC)\s*\)\s*[-–—:]\s*",
+    flags=re.IGNORECASE,
+)
 
-def clean_text(text):
-    """Normalize whitespace and remove unwanted characters."""
+# Standalone agency/source tokens that leak dataset origin in ISOT/WELFake
+_SOURCE_CLUE_RE = re.compile(
+    r"\b(?:Reuters|Getty Images|21st Century Wire|21WIRE)\b",
+    flags=re.IGNORECASE,
+)
+
+
+def strip_source_clues(text):
+    """Remove publisher datelines and known dataset-origin clues from text."""
+    cleaned = _DATELINE_PREFIX_RE.sub("", text)
+    cleaned = _SOURCE_CLUE_RE.sub(" ", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def clean_text(text, remove_source_clues=True):
+    """Normalize whitespace, strip HTML tags, and optionally remove source clues."""
     if pd.isna(text):
         return ""
 
     text = str(text)
     text = re.sub(r"<[^>]+>", " ", text)
-    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
 
-    return text.strip()
+    if remove_source_clues:
+        text = strip_source_clues(text)
+
+    return text
 
 
 def clean_dataset(df):

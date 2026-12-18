@@ -1,0 +1,9 @@
+.git
+.venv
+venv
+**/__pycache__
+**/.pytest_cache
+member1_data_testing/data/raw
+member1_data_testing/data/processed
+temp
+output

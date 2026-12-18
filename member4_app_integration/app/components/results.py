@@ -38,6 +38,7 @@ def display_results(result: dict[str, Any]) -> None:
         return
 
     verdict_meta = get_verdict_meta(result.get("verdict"))
+    display_verdict = str(result.get("verdict_label") or verdict_meta.label)
     confidence_pct = normalize_probability(result.get("confidence"))
 
     style = result.get("style_assessment")
@@ -45,6 +46,7 @@ def display_results(result: dict[str, Any]) -> None:
         style = {}
     style_label = extract_style_label(style)
     style_prob_pct = normalize_probability(style.get("fake_probability"))
+    key_words = style.get("key_words") if isinstance(style.get("key_words"), list) else []
 
     fact_check = result.get("fact_check")
     if not isinstance(fact_check, dict):
@@ -73,7 +75,7 @@ def display_results(result: dict[str, Any]) -> None:
         col_verdict, col_conf, col_style = st.columns(3, gap="medium")
         col_verdict.metric(
             label="Final verdict",
-            value=verdict_meta.label,
+            value=display_verdict,
             delta=f"Evidence: {fact_meta.label}",
             delta_color="off",
             border=True,
@@ -160,6 +162,12 @@ def display_results(result: dict[str, Any]) -> None:
                 st.warning("Style probability is outside the valid 0–100% range.")
             else:
                 st.caption("Style probability is not available for this run.")
+
+            if key_words:
+                st.markdown("**Key indicative words**")
+                with st.container(horizontal=True):
+                    for kw in key_words[:10]:
+                        st.badge(str(kw), color="gray")
 
             st.space("small")
             st.info(

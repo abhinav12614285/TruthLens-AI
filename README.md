@@ -83,3 +83,20 @@ python -m pip install -r requirements.txt
 ## Project Status
 
 Currently under development.
+
+## Run the application
+
+From the repository root, after installing requirements, run
+
+```powershell
+python -m member4_app_integration.run_app
+```
+
+Open the Streamlit address printed in the terminal. The launcher starts
+FastAPI on port 8000 and Streamlit on port 8501. Live verdicts require the
+Member 2 and Member 3 modules. The dashboard labels partial and preview results.
+
+See [System design](docs/SYSTEM_DESIGN.md) for container deployment and the
+acceptance checklist. [Data and results](docs/DATA_AND_RESULTS.md) describes
+the current data run and evaluation. The [fresh test set guide](member1_data_testing/data/fresh_test_set/README.md)
+contains collection and evaluation commands.

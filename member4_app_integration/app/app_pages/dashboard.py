@@ -306,7 +306,7 @@ if analyze_clicked:
 
             if isinstance(analysis_data, dict):
                 live_payload = {
-                    "mode": "live",
+                    "mode": "partial" if payload.get("status") == "partial" else "live",
                     "title": "Live backend analysis",
                     "analysis": analysis_data,
                     "raw": payload,
@@ -358,11 +358,14 @@ if active:
         )
         display_results(active["analysis"])
 
-    elif mode == "live":
-        st.success(
-            "Live analysis returned by the connected TruthLens AI backend.",
-            icon=":material/check_circle:",
-        )
+    elif mode in {"live", "partial"}:
+        if mode == "partial":
+            st.warning("Partial analysis. One or more modules did not complete.")
+        else:
+            st.success(
+                "Live analysis returned by the connected TruthLens AI backend.",
+                icon=":material/check_circle:",
+            )
         display_results(active["analysis"])
 
     elif mode == "accepted_pending":
@@ -378,6 +381,16 @@ if active:
                 "`analysis: null`. No final verdict is generated until the style-analysis (Member 2) "
                 "and fact-checking (Member 3) modules are wired into `POST /analyze`."
             )
+
+            extracted = raw.get("extracted_article")
+            if isinstance(extracted, dict) and extracted.get("preview"):
+                st.markdown(
+                    f"**Extracted article** ({extracted.get('method', 'extractor')} · "
+                    f"{extracted.get('char_count', 0):,} chars)"
+                )
+                if extracted.get("title"):
+                    st.caption(f"Title: {extracted['title']}")
+                st.text(extracted["preview"])
 
             json_expander = st.expander("Inspect raw backend JSON", on_change="rerun")
             if json_expander.open:
